@@ -70,6 +70,11 @@ input[type=file]{display:none}
 @media(max-width:600px){.timer{font-size:5em}.btn{min-width:0;flex:1;padding:14px 10px}.icon-btn{width:40px;height:40px}#hora{font-size:1.25rem}.logo{width:84px}}
 .credit{position:fixed;left:0;right:0;bottom:14px;text-align:center;font:400 .8rem Inter,sans-serif;letter-spacing:.08em;color:#fff;opacity:.6;text-shadow:0 1px 6px rgba(0,0,0,.8);pointer-events:none;z-index:10}
 .credit strong{font-weight:600}
+#logoGallery{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#logoGallery button{width:60px;height:60px;margin:0;padding:4px;border-radius:10px;border:2px solid transparent;background:rgba(255,255,255,.08);color:var(--muted);font:600 .68rem Inter,sans-serif;display:grid;place-items:center;cursor:pointer;transition:border-color .2s}
+#logoGallery button:hover{border-color:rgba(255,255,255,.5)}
+#logoGallery button.on{border-color:var(--accent)}
+#logoGallery img{max-width:100%;max-height:100%;object-fit:contain}
 </style>
 </head>
 <body>
@@ -98,7 +103,7 @@ input[type=file]{display:none}
       <option value="1">1 minuto</option>
       <option value="10">10 minutos</option>
       <option value="20">20 minutos</option>
-      <option value="40">40 minutos</option>
+      <option value="40" selected>40 minutos</option>
       <option value="45">45 minutos</option>
       <option value="50">50 minutos</option>
       <option value="60">60 minutos</option>
@@ -108,6 +113,7 @@ input[type=file]{display:none}
       <option value="voice">Voz</option>
       <option value="beep">Chicharra</option>
       <option value="both">Chicharra + Voz</option>
+      <option value="mute">Silencio (sin voz ni sonido)</option>
     </select>
     <audio id="beepSound" src="https://sounds.pond5.com/game-failure-sound-effect-slow-sound-effect-327959497_nw_prev.m4a" preload="auto"></audio>
   </div>
@@ -122,11 +128,19 @@ input[type=file]{display:none}
   </div>
 
   <div class="card">
+    <h3>Logo</h3>
+    <div id="logoGallery"></div>
+    <div class="row"><span>Tamaño del logo</span><span class="val"><span id="logoSizeDisplay">180</span>px</span></div>
+    <input type="range" id="logoSize" min="40" max="500" value="180">
+  </div>
+
+  <div class="card">
     <h3>Fondos</h3>
     <button class="ghost" onclick="document.getElementById('bgInput').click();">Elegir imagen</button>
     <input type="file" id="bgInput" accept="image/*" onchange="setBackground(event)">
     <button class="ghost" onclick="document.getElementById('videoInput').click();">Elegir video</button>
     <input type="file" id="videoInput" accept="video/*" onchange="setBackgroundVideo(event)">
+    <button class="ghost" id="bgClear">Quitar fondo</button>
     <div id="galleryContainer">
       <h3>Galería</h3>
       <div id="imageGallery"></div>
@@ -136,7 +150,7 @@ input[type=file]{display:none}
 </div></div>
 
 <main>
-  <img class="logo" src="https://blog.myl.cl/wp-content/uploads/2023/11/Premier-Priber-Bloque-Generico-1024x1024.png" alt="Logo">
+  <img id="logo" class="logo" src="logos/premier-primer-bloque.png" alt="Logo">
   <div class="timer" id="timer">00:00</div>
   <div class="controls">
     <button class="btn primary" onclick="startTimer()">Iniciar</button>
@@ -338,86 +352,13 @@ input[type=file]{display:none}
 }
 
 
-    function toggleFullscreen() {
-      const header = document.getElementById('headerBar');
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().then(() => {
-          header.style.display = 'none';
-        });
-      } else {
-        document.exitFullscreen();
-      }
-    }
-
-// Mostrar el header cuando se salga de pantalla completa
-    document.addEventListener('fullscreenchange', () => {
-      const header = document.getElementById('headerBar');
-      if (!document.fullscreenElement) {
-        header.style.display = 'flex';
-      }
-    });
-	
-	
-	function updateFontSize(size) {
+    function updateFontSize(size) {
   const timer = document.getElementById('timer');
   timer.style.fontSize = `${size}em`;
   document.getElementById('fontSizeDisplay').textContent = size;
 }
 
 
-localStorage.setItem('backgroundImage', e.target.result);
-localStorage.setItem('backgroundType', 'image');
-
-localStorage.setItem('backgroundVideo', e.target.result);
-localStorage.setItem('backgroundType', 'video');
-window.onload = function () {
-  const bgType = localStorage.getItem('backgroundType');
-
-  if (bgType === 'image') {
-    const image = localStorage.getItem('backgroundImage');
-    if (image) {
-      document.body.style.backgroundImage = `url(${image})`;
-    }
-  } else if (bgType === 'video') {
-    const video = localStorage.getItem('backgroundVideo');
-    if (video) {
-      const videoEl = document.getElementById('bgVideo');
-      videoEl.src = video;
-      videoEl.style.display = 'block';
-      document.body.style.backgroundImage = '';
-    }
-  }
-
-  // Restaurar color del temporizador
-  const timerColor = localStorage.getItem('timerColor');
-  if (timerColor) {
-    document.getElementById('timer').style.color = timerColor;
-    document.getElementById('timerColor').value = timerColor;
-  }
-
-  // Restaurar color de botones
-  const buttonColor = localStorage.getItem('buttonColor');
-  if (buttonColor) {
-    const buttons = document.querySelectorAll("button");
-    buttons.forEach(btn => btn.style.backgroundColor = buttonColor);
-    document.getElementById('buttonColor').value = buttonColor;
-  }
-
-  // Restaurar color de texto de alerta
-  const alertColor = localStorage.getItem('alertColor');
-  if (alertColor) {
-    document.getElementById('alerts').style.color = alertColor;
-    document.getElementById('alertColor').value = alertColor;
-  }
-
-  // Restaurar tamaño del temporizador
-  const fontSize = localStorage.getItem('fontSize');
-  if (fontSize) {
-    document.getElementById('timer').style.fontSize = `${fontSize}em`;
-    document.getElementById('fontSizeSlider').value = fontSize;
-    document.getElementById('fontSizeDisplay').textContent = fontSize;
-  }
-};
 function abrirMenu() {
             document.getElementById("sidebar").style.width = "320px";
         }
@@ -485,17 +426,8 @@ function playVoice(message) {
   synth.speak(utter);
 }
 
-document.getElementById("alertMode").addEventListener("change", e => {
-  localStorage.setItem("alertMode", e.target.value);
-});
 
-window.addEventListener("load", () => {
-  const saved = localStorage.getItem("alertMode");
-  if (saved) document.getElementById("alertMode").value = saved;
-});
-
-
-  </script>
+</script>
 <script>
 document.addEventListener('click', ev => {
   const t = ev.target;
@@ -503,6 +435,87 @@ document.addEventListener('click', ev => {
   document.querySelectorAll('#imageGallery .on, #videoGallery .on').forEach(x => x.classList.remove('on'));
   t.classList.add('on');
 });
+</script>
+<script>
+// ===== LOGOS: para agregar uno, sube la imagen a la carpeta "logos" del repositorio
+// y agrega una línea nueva aquí, por ejemplo:  {n:'Mi logo', s:'logos/mi-logo.png'},
+const LOGOS = [
+  {n:'Premier Primer Bloque', s:'logos/premier-primer-bloque.png'},
+  {n:'Torneo Open Primer Bloque', s:'logos/torneo-open-pb.png'},
+];
+
+(function () {
+  const $ = id => document.getElementById(id);
+  const K = 'temporizador.v1';
+  let st = {}; try { st = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) {}
+  const save = () => { try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) {} };
+
+  // --- fondos (IndexedDB, soporta imágenes y videos grandes)
+  const idb = () => new Promise((ok, no) => { const r = indexedDB.open('temporizador', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  const put = (k, v) => idb().then(d => new Promise(ok => { const t = d.transaction('f', 'readwrite'); t.objectStore('f').put(v, k); t.oncomplete = ok; })).catch(() => {});
+  const get = k => idb().then(d => new Promise(ok => { const q = d.transaction('f').objectStore('f').get(k); q.onsuccess = () => ok(q.result); })).catch(() => null);
+
+  get('bg').then(o => {
+    if (!o) return;
+    const url = URL.createObjectURL(o.blob);
+    if (o.type === 'image') document.body.style.backgroundImage = `url(${url})`;
+    else { const v = $('bgVideo'); v.src = url; v.style.display = 'block'; document.body.style.backgroundImage = ''; }
+  });
+  $('bgInput').addEventListener('change', e => { const f = e.target.files[0]; if (f) put('bg', {type: 'image', blob: f}); });
+  $('videoInput').addEventListener('change', e => { const f = e.target.files[0]; if (f) put('bg', {type: 'video', blob: f}); });
+  document.addEventListener('click', ev => {
+    const t = ev.target; if (!t.matches('#imageGallery img, #videoGallery video')) return;
+    fetch(t.src).then(r => r.blob()).then(b => put('bg', {type: t.tagName === 'IMG' ? 'image' : 'video', blob: b})).catch(() => {});
+  });
+  $('bgClear').onclick = () => {
+    document.body.style.backgroundImage = '';
+    const v = $('bgVideo'); v.removeAttribute('src'); v.load();
+    document.querySelectorAll('#imageGallery .on, #videoGallery .on').forEach(x => x.classList.remove('on'));
+    put('bg', null);
+  };
+
+  // --- logo y tamaño
+  const logo = $('logo'), lg = $('logoGallery');
+  function setLogo(s, store) {
+    if (s) { logo.src = s; logo.style.display = ''; } else logo.style.display = 'none';
+    [...lg.children].forEach(b => b.classList.toggle('on', b.dataset.s === (s || '')));
+    if (store) { st.logo = s; save(); }
+  }
+  const mk = (label, s, isImg) => {
+    const b = document.createElement('button'); b.dataset.s = s; b.title = label; b.setAttribute('aria-label', label);
+    if (isImg) { const i = document.createElement('img'); i.src = s; i.alt = label; b.appendChild(i); } else b.textContent = label;
+    b.onclick = () => setLogo(s, true); lg.appendChild(b);
+  };
+  mk('Sin logo', '', false); LOGOS.forEach(l => mk(l.n, l.s, true));
+  const okLogo = st.logo === '' || LOGOS.some(l => l.s === st.logo);
+  setLogo(okLogo ? st.logo : (LOGOS[0] ? LOGOS[0].s : ''), false);
+
+  const ls = $('logoSize');
+  function setLS(v, store) { logo.style.width = v + 'px'; ls.value = v; $('logoSizeDisplay').textContent = v; if (store) { st.logoSize = v; save(); } }
+  ls.addEventListener('input', () => setLS(ls.value, true));
+  if (st.logoSize) setLS(st.logoSize, false);
+
+  // --- opciones guardadas
+  const setSel = (id, v) => { const el = $(id); if (v != null && [...el.options].some(o => o.value == v)) el.value = v; };
+  setSel('duration', st.duration); setSel('alertMode', st.alertMode);
+  ['timerColor', 'buttonColor', 'alertColor'].forEach(id => { if (st[id]) $(id).value = st[id]; });
+  if (st.timerColor || st.buttonColor || st.alertColor) updateStyles();
+  ['duration', 'alertMode', 'timerColor', 'buttonColor', 'alertColor'].forEach(id => $(id).addEventListener('change', e => { st[id] = e.target.value; save(); }));
+
+  const _uf = updateFontSize;
+  updateFontSize = function (v) { _uf(v); st.fontSize = v; save(); };
+  if (st.fontSize) { $('fontSizeSlider').value = st.fontSize; _uf(st.fontSize); }
+
+  // --- mostrar la duración elegida mientras el temporizador está detenido
+  let running = false;
+  const dur = $('duration');
+  const preview = () => { if (!running) updateDisplay(Math.round(parseFloat(dur.value) * 60)); };
+  const _s = startTimer, _x = stopTimer;
+  startTimer = function () { running = true; _s.apply(this, arguments); };
+  stopTimer = function () { _x(); running = false; preview(); };
+  dur.addEventListener('change', preview);
+  preview();
+})();
 </script>
 </body>
 </html>
